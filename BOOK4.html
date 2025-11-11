@@ -1,0 +1,1353 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BookStore | Senna书城</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/vue@3.3.4/dist/vue.global.js"></script>
+    <style>
+        :root {
+            --primary: #6C63FF;
+            --secondary: #FF6584;
+            --accent: #36D1DC;
+            --dark: #1A1A2E;
+            --light: #F8F9FA;
+            --glass: rgba(255, 255, 255, 0.15);
+            --glass-border: rgba(255, 255, 255, 0.2);
+            --shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', system-ui, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #1A1A2E, #16213E, #0F3460);
+            color: var(--light);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        /* 导航栏 */
+        header {
+            padding: 20px 0;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            backdrop-filter: blur(10px);
+            background: var(--glass);
+            border-bottom: 1px solid var(--glass-border);
+        }
+
+        .navbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 1.8rem;
+            font-weight: 800;
+            background: linear-gradient(45deg, var(--primary), var(--accent));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            cursor: pointer;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 30px;
+        }
+
+        .nav-links a {
+            color: var(--light);
+            text-decoration: none;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            position: relative;
+            cursor: pointer;
+        }
+
+        .nav-links a.active {
+            color: var(--accent);
+        }
+
+        .nav-links a.active::after {
+            width: 100%;
+        }
+
+        .nav-links a:hover {
+            color: var(--accent);
+        }
+
+        .nav-links a::after {
+            content: '';
+            position: absolute;
+            bottom: -5px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: var(--accent);
+            transition: width 0.3s ease;
+        }
+
+        .nav-links a:hover::after {
+            width: 100%;
+        }
+
+        .search-bar {
+            display: flex;
+            align-items: center;
+            background: var(--glass);
+            border-radius: 50px;
+            padding: 8px 15px;
+            border: 1px solid var(--glass-border);
+        }
+
+        .search-bar input {
+            background: transparent;
+            border: none;
+            outline: none;
+            color: var(--light);
+            width: 200px;
+            padding: 5px 10px;
+        }
+
+        .search-bar i {
+            color: var(--light);
+            cursor: pointer;
+        }
+
+        .user-actions {
+            display: flex;
+            gap: 20px;
+        }
+
+        .user-actions i {
+            font-size: 1.2rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .user-actions i:hover {
+            color: var(--accent);
+            transform: scale(1.1);
+        }
+
+        /* 页面内容区域 */
+        .page-content {
+            min-height: calc(100vh - 200px);
+            padding: 40px 0;
+        }
+
+        /* 英雄区域 */
+        .hero {
+            padding: 80px 0;
+            text-align: center;
+            position: relative;
+        }
+
+        .hero h1 {
+            font-size: 4rem;
+            margin-bottom: 20px;
+            background: linear-gradient(45deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            line-height: 1.2;
+        }
+
+        .hero p {
+            font-size: 1.2rem;
+            max-width: 700px;
+            margin: 0 auto 40px;
+            color: rgba(255, 255, 255, 0.8);
+        }
+
+        .cta-button {
+            background: linear-gradient(45deg, var(--primary), var(--accent));
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            font-size: 1.1rem;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 600;
+            box-shadow: 0 5px 15px rgba(108, 99, 255, 0.4);
+        }
+
+        .cta-button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(108, 99, 255, 0.6);
+        }
+
+        /* 图书网格 */
+        .section-title {
+            font-size: 2.5rem;
+            margin-bottom: 40px;
+            text-align: center;
+            position: relative;
+        }
+
+        .section-title::after {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100px;
+            height: 4px;
+            background: linear-gradient(45deg, var(--primary), var(--accent));
+            border-radius: 2px;
+        }
+
+        .books-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 30px;
+            margin-bottom: 80px;
+        }
+
+        .book-card {
+            background: var(--glass);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 20px;
+            transition: all 0.4s ease;
+            border: 1px solid var(--glass-border);
+            position: relative;
+            overflow: hidden;
+            cursor: pointer;
+        }
+
+        .book-card:hover {
+            transform: translateY(-10px);
+            box-shadow: var(--shadow);
+        }
+
+        .book-image {
+            width: 100%;
+            height: 250px;
+            object-fit: cover;
+            border-radius: 12px;
+            margin-bottom: 15px;
+            transition: all 0.4s ease;
+        }
+
+        .book-card:hover .book-image {
+            transform: scale(1.05);
+        }
+
+        .book-title {
+            font-size: 1.3rem;
+            margin-bottom: 10px;
+            font-weight: 600;
+        }
+
+        .book-author {
+            color: rgba(255, 255, 255, 0.7);
+            margin-bottom: 15px;
+        }
+
+        .book-price {
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: var(--accent);
+            margin-bottom: 15px;
+        }
+
+        .book-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .book-action-btn {
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            flex: 1;
+        }
+
+        .book-action-btn:hover {
+            background: var(--primary);
+        }
+
+        /* 分类页面 */
+        .categories-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 30px;
+            margin-bottom: 80px;
+        }
+
+        .category-card {
+            background: var(--glass);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 30px;
+            text-align: center;
+            transition: all 0.3s ease;
+            border: 1px solid var(--glass-border);
+            cursor: pointer;
+        }
+
+        .category-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow);
+        }
+
+        .category-icon {
+            font-size: 3rem;
+            margin-bottom: 20px;
+            color: var(--accent);
+        }
+
+        .category-title {
+            font-size: 1.5rem;
+            margin-bottom: 10px;
+        }
+
+        /* 图书详情页面 */
+        .book-detail {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 50px;
+            margin-bottom: 80px;
+        }
+
+        .book-detail-image {
+            width: 100%;
+            border-radius: 20px;
+            box-shadow: var(--shadow);
+        }
+
+        .book-detail-info h1 {
+            font-size: 2.5rem;
+            margin-bottom: 15px;
+        }
+
+        .book-detail-author {
+            font-size: 1.3rem;
+            color: rgba(255, 255, 255, 0.8);
+            margin-bottom: 20px;
+        }
+
+        .book-detail-price {
+            font-size: 2rem;
+            color: var(--accent);
+            margin-bottom: 20px;
+        }
+
+        .book-detail-description {
+            margin-bottom: 30px;
+            line-height: 1.6;
+        }
+
+        .book-detail-actions {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .book-detail-action-btn {
+            padding: 12px 25px;
+            border-radius: 50px;
+            border: none;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(45deg, var(--primary), var(--accent));
+            color: white;
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            border: 1px solid var(--glass-border);
+        }
+
+        .book-detail-action-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(108, 99, 255, 0.4);
+        }
+
+        .book-reviews {
+            margin-top: 50px;
+        }
+
+        .review-card {
+            background: var(--glass);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 20px;
+            border: 1px solid var(--glass-border);
+        }
+
+        .review-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+        }
+
+        .review-author {
+            font-weight: 600;
+        }
+
+        .review-rating {
+            color: #FFD700;
+        }
+
+        /* 购物车页面 */
+        .cart-page {
+            margin-bottom: 80px;
+        }
+
+        .cart-items {
+            margin-bottom: 30px;
+        }
+
+        .cart-item {
+            display: flex;
+            gap: 20px;
+            padding: 20px;
+            background: var(--glass);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            margin-bottom: 15px;
+            border: 1px solid var(--glass-border);
+        }
+
+        .cart-item-image {
+            width: 100px;
+            height: 130px;
+            object-fit: cover;
+            border-radius: 10px;
+        }
+
+        .cart-item-details {
+            flex: 1;
+        }
+
+        .cart-item-title {
+            font-size: 1.2rem;
+            margin-bottom: 5px;
+        }
+
+        .cart-item-author {
+            color: rgba(255, 255, 255, 0.7);
+            margin-bottom: 10px;
+        }
+
+        .cart-item-price {
+            font-size: 1.3rem;
+            color: var(--accent);
+            font-weight: 600;
+        }
+
+        .cart-item-actions {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .quantity-btn {
+            background: rgba(255, 255, 255, 0.1);
+            border: none;
+            color: white;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .cart-summary {
+            background: var(--glass);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            padding: 25px;
+            border: 1px solid var(--glass-border);
+        }
+
+        .summary-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 15px;
+        }
+
+        .summary-total {
+            font-size: 1.5rem;
+            font-weight: 700;
+            border-top: 1px solid var(--glass-border);
+            padding-top: 15px;
+            margin-top: 15px;
+        }
+
+        /* 用户中心 */
+        .user-profile {
+            display: grid;
+            grid-template-columns: 1fr 2fr;
+            gap: 40px;
+            margin-bottom: 80px;
+        }
+
+        .profile-sidebar {
+            background: var(--glass);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 30px;
+            border: 1px solid var(--glass-border);
+            text-align: center;
+        }
+
+        .profile-avatar {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            margin: 0 auto 20px;
+            background: linear-gradient(45deg, var(--primary), var(--accent));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.5rem;
+            color: white;
+        }
+
+        .profile-name {
+            font-size: 1.5rem;
+            margin-bottom: 5px;
+        }
+
+        .profile-email {
+            color: rgba(255, 255, 255, 0.7);
+            margin-bottom: 20px;
+        }
+
+        .profile-menu {
+            list-style: none;
+            text-align: left;
+        }
+
+        .profile-menu li {
+            padding: 12px 0;
+            border-bottom: 1px solid var(--glass-border);
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .profile-menu li:hover {
+            color: var(--accent);
+            padding-left: 10px;
+        }
+
+        .profile-content {
+            background: var(--glass);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 30px;
+            border: 1px solid var(--glass-border);
+        }
+
+        footer {
+            background: rgba(0, 0, 0, 0.3);
+            padding: 50px 0 20px;
+            margin-top: 50px;
+        }
+
+        .footer-content {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 40px;
+            margin-bottom: 40px;
+        }
+
+        .footer-column h3 {
+            font-size: 1.3rem;
+            margin-bottom: 20px;
+            position: relative;
+        }
+
+        .footer-column h3::after {
+            content: '';
+            position: absolute;
+            bottom: -8px;
+            left: 0;
+            width: 40px;
+            height: 3px;
+            background: var(--accent);
+        }
+
+        .footer-links {
+            list-style: none;
+        }
+
+        .footer-links li {
+            margin-bottom: 12px;
+        }
+
+        .footer-links a {
+            color: rgba(255, 255, 255, 0.7);
+            text-decoration: none;
+            transition: all 0.3s ease;
+        }
+
+        .footer-links a:hover {
+            color: var(--accent);
+            padding-left: 5px;
+        }
+
+        .social-icons {
+            display: flex;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .social-icons a {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 40px;
+            height: 40px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+            color: white;
+            transition: all 0.3s ease;
+        }
+
+        .social-icons a:hover {
+            background: var(--primary);
+            transform: translateY(-3px);
+        }
+
+        .copyright {
+            text-align: center;
+            padding-top: 20px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            color: rgba(255, 255, 255, 0.6);
+        }
+
+        /* 响应式设计 */
+        @media (max-width: 992px) {
+            .hero h1 {
+                font-size: 3rem;
+            }
+            
+            .nav-links {
+                display: none;
+            }
+            
+            .books-grid {
+                grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            }
+            
+            .book-detail {
+                grid-template-columns: 1fr;
+            }
+            
+            .user-profile {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .hero h1 {
+                font-size: 2.5rem;
+            }
+            
+            .hero p {
+                font-size: 1rem;
+            }
+            
+            .section-title {
+                font-size: 2rem;
+            }
+            
+            .book-detail-actions {
+                flex-direction: column;
+            }
+        }
+
+        @media (max-width: 576px) {
+            .hero h1 {
+                font-size: 2rem;
+            }
+            
+            .search-bar input {
+                width: 150px;
+            }
+            
+            .books-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .cart-item {
+                flex-direction: column;
+                text-align: center;
+            }
+        }
+
+        /* 页面切换动画 */
+        .page-enter-active, .page-leave-active {
+            transition: opacity 0.3s, transform 0.3s;
+        }
+        .page-enter-from {
+            opacity: 0;
+            transform: translateY(20px);
+        }
+        .page-leave-to {
+            opacity: 0;
+            transform: translateY(-20px);
+        }
+    </style>
+</head>
+<body>
+    <div id="app">
+        <!-- 导航栏 -->
+        <header>
+            <div class="container">
+                <nav class="navbar">
+                    <div class="logo" @click="changePage('home')">BookNova</div>
+                    <div class="nav-links">
+                        <a :class="{ active: currentPage === 'home' }" @click="changePage('home')">首页</a>
+                        <a :class="{ active: currentPage === 'categories' }" @click="changePage('categories')">分类</a>
+                        <a :class="{ active: currentPage === 'bestsellers' }" @click="changePage('bestsellers')">畅销书</a>
+                        <a :class="{ active: currentPage === 'new' }" @click="changePage('new')">新书</a>
+                        <a :class="{ active: currentPage === 'authors' }" @click="changePage('authors')">作者</a>
+                    </div>
+                    <div class="search-bar">
+                        <input type="text" placeholder="搜索图书..." v-model="searchQuery" @keyup.enter="performSearch">
+                        <i class="fas fa-search" @click="performSearch"></i>
+                    </div>
+                    <div class="user-actions">
+                        <i class="fas fa-user" @click="changePage('profile')"></i>
+                        <i class="fas fa-heart" @click="changePage('wishlist')"></i>
+                        <i class="fas fa-shopping-cart" @click="changePage('cart')"></i>
+                    </div>
+                </nav>
+            </div>
+        </header>
+
+        <!-- 主要内容 -->
+        <main class="page-content">
+            <transition name="page" mode="out-in">
+                <!-- 首页 -->
+                <div v-if="currentPage === 'home'" key="home">
+                    <section class="hero">
+                        <div class="container">
+                            <h1>探索阅读新体验</h1>
+                            <p>BookStore为您精选最新、最热门的图书，推荐与沉浸式阅读体验，让每次阅读都成为一次独特的旅程。</p>
+                            <button class="cta-button" @click="changePage('categories')">探索新书 <i class="fas fa-arrow-right"></i></button>
+                        </div>
+                    </section>
+
+                    <section class="container">
+                        <h2 class="section-title">热门图书</h2>
+                        <div class="books-grid">
+                            <div class="book-card" v-for="book in featuredBooks" :key="book.id" @click="viewBookDetail(book)">
+                                <img :src="book.image" :alt="book.title" class="book-image">
+                                <h3 class="book-title">{{ book.title }}</h3>
+                                <p class="book-author">{{ book.author }}</p>
+                                <p class="book-price">¥{{ book.price }}</p>
+                                <div class="book-actions">
+                                    <button class="book-action-btn" @click.stop="addToCart(book)">
+                                        <i class="fas fa-cart-plus"></i> 加入购物车
+                                    </button>
+                                    <button class="book-action-btn" @click.stop="addToWishlist(book)">
+                                        <i class="fas fa-heart"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section class="container">
+                        <h2 class="section-title">新书推荐</h2>
+                        <div class="books-grid">
+                            <div class="book-card" v-for="book in newBooks" :key="book.id" @click="viewBookDetail(book)">
+                                <img :src="book.image" :alt="book.title" class="book-image">
+                                <h3 class="book-title">{{ book.title }}</h3>
+                                <p class="book-author">{{ book.author }}</p>
+                                <p class="book-price">¥{{ book.price }}</p>
+                                <div class="book-actions">
+                                    <button class="book-action-btn" @click.stop="addToCart(book)">
+                                        <i class="fas fa-cart-plus"></i> 加入购物车
+                                    </button>
+                                    <button class="book-action-btn" @click.stop="addToWishlist(book)">
+                                        <i class="fas fa-heart"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+                </div>
+
+                <!-- 分类页面 -->
+                <div v-else-if="currentPage === 'categories'" key="categories">
+                    <section class="container">
+                        <h2 class="section-title">图书分类</h2>
+                        <div class="categories-grid">
+                            <div class="category-card" v-for="category in categories" :key="category.id" @click="viewCategory(category)">
+                                <div class="category-icon">
+                                    <i :class="category.icon"></i>
+                                </div>
+                                <h3 class="category-title">{{ category.name }}</h3>
+                                <p>{{ category.description }}</p>
+                            </div>
+                        </div>
+                    </section>
+                </div>
+
+                <!-- 畅销书页面 -->
+                <div v-else-if="currentPage === 'bestsellers'" key="bestsellers">
+                    <section class="container">
+                        <h2 class="section-title">畅销图书</h2>
+                        <div class="books-grid">
+                            <div class="book-card" v-for="book in bestsellers" :key="book.id" @click="viewBookDetail(book)">
+                                <img :src="book.image" :alt="book.title" class="book-image">
+                                <h3 class="book-title">{{ book.title }}</h3>
+                                <p class="book-author">{{ book.author }}</p>
+                                <p class="book-price">¥{{ book.price }}</p>
+                                <div class="book-actions">
+                                    <button class="book-action-btn" @click.stop="addToCart(book)">
+                                        <i class="fas fa-cart-plus"></i> 加入购物车
+                                    </button>
+                                    <button class="book-action-btn" @click.stop="addToWishlist(book)">
+                                        <i class="fas fa-heart"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+                </div>
+
+                <!-- 新书页面 -->
+                <div v-else-if="currentPage === 'new'" key="new">
+                    <section class="container">
+                        <h2 class="section-title">新书上市</h2>
+                        <div class="books-grid">
+                            <div class="book-card" v-for="book in newBooks" :key="book.id" @click="viewBookDetail(book)">
+                                <img :src="book.image" :alt="book.title" class="book-image">
+                                <h3 class="book-title">{{ book.title }}</h3>
+                                <p class="book-author">{{ book.author }}</p>
+                                <p class="book-price">¥{{ book.price }}</p>
+                                <div class="book-actions">
+                                    <button class="book-action-btn" @click.stop="addToCart(book)">
+                                        <i class="fas fa-cart-plus"></i> 加入购物车
+                                    </button>
+                                    <button class="book-action-btn" @click.stop="addToWishlist(book)">
+                                        <i class="fas fa-heart"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+                </div>
+
+                <!-- 作者页面 -->
+                <div v-else-if="currentPage === 'authors'" key="authors">
+                    <section class="container">
+                        <h2 class="section-title">热门作者</h2>
+                        <div class="books-grid">
+                            <div class="book-card" v-for="author in authors" :key="author.id" @click="viewAuthor(author)">
+                                <img :src="author.image" :alt="author.name" class="book-image">
+                                <h3 class="book-title">{{ author.name }}</h3>
+                                <p class="book-author">{{ author.bio }}</p>
+                                <div class="book-actions">
+                                    <button class="book-action-btn">
+                                        查看作品
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+                </div>
+
+                <!-- 图书详情页面 -->
+                <div v-else-if="currentPage === 'bookDetail'" key="bookDetail">
+                    <section class="container">
+                        <div class="book-detail" v-if="selectedBook">
+                            <div>
+                                <img :src="selectedBook.image" :alt="selectedBook.title" class="book-detail-image">
+                            </div>
+                            <div class="book-detail-info">
+                                <h1>{{ selectedBook.title }}</h1>
+                                <p class="book-detail-author">作者: {{ selectedBook.author }}</p>
+                                <p class="book-detail-price">¥{{ selectedBook.price }}</p>
+                                <p class="book-detail-description">{{ selectedBook.description }}</p>
+                                <div class="book-detail-actions">
+                                    <button class="book-detail-action-btn btn-primary" @click="addToCart(selectedBook)">
+                                        <i class="fas fa-cart-plus"></i> 加入购物车
+                                    </button>
+                                    <button class="book-detail-action-btn btn-secondary" @click="addToWishlist(selectedBook)">
+                                        <i class="fas fa-heart"></i> 加入收藏
+                                    </button>
+                                </div>
+                                <div class="book-reviews">
+                                    <h3>读者评价</h3>
+                                    <div class="review-card" v-for="review in selectedBook.reviews" :key="review.id">
+                                        <div class="review-header">
+                                            <span class="review-author">{{ review.author }}</span>
+                                            <span class="review-rating">
+                                                <i class="fas fa-star" v-for="n in review.rating" :key="n"></i>
+                                            </span>
+                                        </div>
+                                        <p>{{ review.content }}</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+                </div>
+
+                <!-- 购物车页面 -->
+                <div v-else-if="currentPage === 'cart'" key="cart">
+                    <section class="container cart-page">
+                        <h2 class="section-title">购物车</h2>
+                        <div class="cart-items" v-if="cartItems.length > 0">
+                            <div class="cart-item" v-for="item in cartItems" :key="item.id">
+                                <img :src="item.image" :alt="item.title" class="cart-item-image">
+                                <div class="cart-item-details">
+                                    <h3 class="cart-item-title">{{ item.title }}</h3>
+                                    <p class="cart-item-author">{{ item.author }}</p>
+                                    <p class="cart-item-price">¥{{ item.price }}</p>
+                                    <div class="cart-item-actions">
+                                        <button class="quantity-btn" @click="decreaseQuantity(item)">
+                                            <i class="fas fa-minus"></i>
+                                        </button>
+                                        <span>{{ item.quantity }}</span>
+                                        <button class="quantity-btn" @click="increaseQuantity(item)">
+                                            <i class="fas fa-plus"></i>
+                                        </button>
+                                        <button class="quantity-btn" @click="removeFromCart(item)">
+                                            <i class="fas fa-trash"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div v-else class="empty-cart">
+                            <p>您的购物车是空的</p>
+                        </div>
+                        
+                        <div class="cart-summary" v-if="cartItems.length > 0">
+                            <div class="summary-row">
+                                <span>商品总计:</span>
+                                <span>¥{{ cartTotal }}</span>
+                            </div>
+                            <div class="summary-row">
+                                <span>运费:</span>
+                                <span>¥0.00</span>
+                            </div>
+                            <div class="summary-row summary-total">
+                                <span>总计:</span>
+                                <span>¥{{ cartTotal }}</span>
+                            </div>
+                            <button class="cta-button" style="width: 100%; margin-top: 20px;">立即结算</button>
+                        </div>
+                    </section>
+                </div>
+
+                <!-- 用户中心 -->
+                <div v-else-if="currentPage === 'profile'" key="profile">
+                    <section class="container">
+                        <div class="user-profile">
+                            <div class="profile-sidebar">
+                                <div class="profile-avatar">
+                                    <i class="fas fa-user"></i>
+                                </div>
+                                <h2 class="profile-name">李华</h2>
+                                <p class="profile-email">zhangsan@example.com</p>
+                                <ul class="profile-menu">
+                                    <li @click="changeProfileTab('orders')">我的订单</li>
+                                    <li @click="changeProfileTab('wishlist')">我的收藏</li>
+                                    <li @click="changeProfileTab('address')">收货地址</li>
+                                    <li @click="changeProfileTab('settings')">账户设置</li>
+                                </ul>
+                            </div>
+                            <div class="profile-content">
+                                <div v-if="profileTab === 'orders'">
+                                    <h2>我的订单</h2>
+                                    <p>您还没有任何订单。</p>
+                                </div>
+                                <div v-else-if="profileTab === 'wishlist'">
+                                    <h2>我的收藏</h2>
+                                    <div class="books-grid">
+                                        <div class="book-card" v-for="book in wishlist" :key="book.id" @click="viewBookDetail(book)">
+                                            <img :src="book.image" :alt="book.title" class="book-image">
+                                            <h3 class="book-title">{{ book.title }}</h3>
+                                            <p class="book-author">{{ book.author }}</p>
+                                            <p class="book-price">¥{{ book.price }}</p>
+                                            <div class="book-actions">
+                                                <button class="book-action-btn" @click.stop="addToCart(book)">
+                                                    <i class="fas fa-cart-plus"></i> 加入购物车
+                                                </button>
+                                                <button class="book-action-btn" @click.stop="removeFromWishlist(book)">
+                                                    <i class="fas fa-trash"></i>
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div v-else-if="profileTab === 'address'">
+                                    <h2>收货地址</h2>
+                                    <p>您还没有添加任何收货地址。</p>
+                                </div>
+                                <div v-else-if="profileTab === 'settings'">
+                                    <h2>账户设置</h2>
+                                    <p>在这里管理您的账户设置。</p>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+                </div>
+
+                <!-- 搜索结果页面 -->
+                <div v-else-if="currentPage === 'search'" key="search">
+                    <section class="container">
+                        <h2 class="section-title">搜索结果: "{{ searchQuery }}"</h2>
+                        <div class="books-grid">
+                            <div class="book-card" v-for="book in searchResults" :key="book.id" @click="viewBookDetail(book)">
+                                <img :src="book.image" :alt="book.title" class="book-image">
+                                <h3 class="book-title">{{ book.title }}</h3>
+                                <p class="book-author">{{ book.author }}</p>
+                                <p class="book-price">¥{{ book.price }}</p>
+                                <div class="book-actions">
+                                    <button class="book-action-btn" @click.stop="addToCart(book)">
+                                        <i class="fas fa-cart-plus"></i> 加入购物车
+                                    </button>
+                                    <button class="book-action-btn" @click.stop="addToWishlist(book)">
+                                        <i class="fas fa-heart"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+                </div>
+            </transition>
+        </main>
+
+        <!-- 页脚 -->
+        <footer>
+            <div class="container">
+                <div class="footer-content">
+                    <div class="footer-column">
+                        <h3>BookStore</h3>
+                        <p>致力于打造全新的图书购物体验，探索阅读的无限可能。</p>
+                        <div class="social-icons">
+                            <a href="#"><i class="fab fa-weixin"></i></a>
+                            <a href="#"><i class="fab fa-weibo"></i></a>
+                            <a href="#"><i class="fab fa-tiktok"></i></a>
+                            <a href="#"><i class="fab fa-instagram"></i></a>
+                        </div>
+                    </div>
+                    <div class="footer-column">
+                        <h3>快速链接</h3>
+                        <ul class="footer-links">
+                            <li><a @click="changePage('home')">首页</a></li>
+                            <li><a href="#">关于我们</a></li>
+                            <li><a @click="changePage('categories')">图书分类</a></li>
+                            <li><a @click="changePage('bestsellers')">畅销榜单</a></li>
+                            <li><a @click="changePage('new')">新书上市</a></li>
+                        </ul>
+                    </div>
+                    <div class="footer-column">
+                        <h3>客户服务</h3>
+                        <ul class="footer-links">
+                            <li><a href="#">联系客服</a></li>
+                            <li><a href="#">配送信息</a></li>
+                            <li><a href="#">退换政策</a></li>
+                            <li><a href="#">常见问题</a></li>
+                            <li><a href="#">会员计划</a></li>
+                        </ul>
+                    </div>
+                    <div class="footer-column">
+                        <h3>联系我们</h3>
+                        <ul class="footer-links">
+                            <li><i class="fas fa-map-marker-alt"></i> 浙江省杭州市临平区666号</li>
+                            <li><i class="fas fa-phone"></i> 19979358522</li>
+                            <li><i class="fas fa-envelope"></i>2842151053@qq.com</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="copyright">
+                    <p>&copy; 2025 BookStore. 保留所有权利。</p>
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <script>
+        const { createApp, ref, computed } = Vue;
+        
+        createApp({
+            setup() {
+                // 响应式数据
+                const currentPage = ref('home');
+                const searchQuery = ref('');
+                const selectedBook = ref(null);
+                const profileTab = ref('orders');
+                const cartItems = ref([]);
+                const wishlist = ref([]);
+                
+                // 搜索功能
+                const searchResults = ref([]);
+                
+                // 图书数据
+                const featuredBooks = ref([
+                    {
+                        id: 1,
+                        title: '假如给我三天光明',
+                        author: '海伦-凯勒',
+                        price: 39.99,
+                        image: 'https://img.alicdn.com/bao/uploaded/i1/3715517208/O1CN01OIyub8237JOH8c1va_!!0-item_pic.jpg',
+                        description: '文章中，海伦·凯勒以一个身残志坚的柔弱女子的视角，告诫身体健全的人们应珍惜生命，珍惜造物主赐予的一切。在她的世界只有无光、无声、无语的孤绝岁月，但她却顽强地认为假如给我三天光明——第一天，我要通过“灵魂之窗”看到那些鼓励我生活下去的善良、温厚与心怀感动的人们；第二天，我要在黎明起身，去看黑夜变成白昼的动人奇迹；第三天，我将在当前的日常世界是中度过，到为生活而奔忙的人们经常去的地方，去体验的他们的快乐、忧伤、感动与善良。这篇散文感情极为细腻和真诚，文笔流畅而优美。',
+                        reviews: [
+                            { id: 1, author: '李四', rating: 5, content: '非常棒的一本书，让我对生命的意义有了全新的认识。' },
+                            { id: 2, author: '王五', rating: 4, content: '内容深入浅出，适合初读者阅读。' }
+                        ]
+                    },
+                    {
+                        id: 2,
+                        title: '重读鲁迅 签章版',
+                        author: '许子东',
+                        price: 76.50,
+                        image: 'https://img3m4.ddimg.cn/32/22/29938424-1_u_1758068344.jpg',
+                        description: '许子东说：“一百年了，所有人都看到中国的变化，唯有鲁迅看到中国的不变。”这大概就是我们重读鲁迅的意义。',
+                        reviews: [
+                            { id: 1, author: '赵六', rating: 5, content: '对趋势的深刻洞察，非常值得一读。' }
+                        ]
+                    },
+                    {
+                        id: 3,
+                        title: '剑来',
+                        author: '烽火戏诸侯',
+                        price: 248.00,
+                        image: 'https://img3m4.ddimg.cn/78/10/29957874-1_w_1762174384.jpg',
+                        description: '随书附赠完结藏书票（套装独享）、光栅卡（套装独享）、烽火亲笔题写海报、书签、吴霜降青天手书、趣味贴纸，极具收藏价值.',
+                        reviews: []
+                    },
+                    {
+                        id: 4,
+                        title: '沉默的荣耀',
+                        author: '卢敏',
+                        price: 42.00,
+                        image: 'https://img3m5.ddimg.cn/74/28/29953415-1_u_1760607275.jpg',
+                        description: '2025年度爱奇艺+央视谍战大戏，杨亚洲执导电视剧《沉默的荣耀》同名影视小说；揭开这段中国近代史上被尘封的传奇故事；',
+                        reviews: [
+                            { id: 1, author: '钱七', rating: 4, content: '对我有很好的启发，内容详实。' }
+                        ]
+                    }
+                ]);
+                
+                const newBooks = ref([
+                    {
+                        id: 5,
+                        title: '等春天再说吧',
+                        author: '张皓宸',
+                        price: 35.00,
+                        image: 'https://img3m8.ddimg.cn/72/20/29947968-1_w_1758163623.jpg',
+                        description: '日常微光对抗“必须立刻有答案”的无力与焦虑。这本书里，有一百个不想解释的态度和懒得用力的温暖，陪你一起面对情绪的千军万马。',
+                        reviews: []
+                    },
+                    {
+                        id: 6,
+                        title: ' 我不想缺席人世间的任何一场悲喜剧 ',
+                        author: '梁鸿',
+                        price: 78.50,
+                        image: 'https://img3m7.ddimg.cn/26/18/29957327-1_w_1761734259.jpg',
+                        description: '首部人文讲演集+访谈录，金句频出，字字戳心，深度解读真实的中国与现代人的精神困顿',
+                        reviews: []
+                    },
+                    {
+                        id: 7,
+                        title: '谁在操控你的选择',
+                        author: '黄启团',
+                        price: 88.00,
+                        image: 'https://img3m8.ddimg.cn/92/32/29952938-1_w_1761181916.jpg',
+                        description: '3大维度，84个拆解人性的心法，分享实用心理原理和模型。警惕洗脑式操控，远离那些“有毒”的关系，随书赠送趣味心理海报，帮你识别操控你的那只手',
+                        reviews: []
+                    },
+                    {
+                        id: 8,
+                        title: '拉贝日记',
+                        author: '约翰-拉贝',
+                        price: 95.00,
+                        image: 'https://img14.360buyimg.com/n1/jfs/t13174/119/657686176/177495/b649d56c/5a30db53N4b061ff9.jpg',
+                        description: '拉贝被称为”东方辛德勒“”南京好人“ ，他凭一己之力，在”南京大屠杀“期间救助了25万中国人。这本日记记录了南京大屠杀事件的当时当地的一手资料。',
+                        reviews: []
+                    }
+                ]);
+                
+                const bestsellers = ref([...featuredBooks.value, ...newBooks.value].slice(0, 6));
+                
+                // 分类数据
+                const categories = ref([
+                    { id: 1, name: '科技前沿', icon: 'fas fa-microchip', description: '探索最新科技趋势' },
+                    { id: 2, name: '人文社科', icon: 'fas fa-book-open', description: '深入思考人类文明' },
+                    { id: 3, name: '商业管理', icon: 'fas fa-chart-line', description: '提升商业思维' },
+                    { id: 4, name: '文学小说', icon: 'fas fa-pen-fancy', description: '沉浸文学世界' },
+                    { id: 5, name: '生活方式', icon: 'fas fa-heart', description: '提升生活品质' },
+                    { id: 6, name: '儿童读物', icon: 'fas fa-child', description: '培养阅读兴趣' }
+                ]);
+                
+                // 作者数据
+                const authors = ref([
+                    { id: 1, name: '约翰-拉贝', bio: '德国商人', image: 'https://bkimg.cdn.bcebos.com/pic/5d6034a85edf8db1cb139795ae79ca54564e9358deb5?x-bce-process=image/format,f_auto/watermark,image_d2F0ZXIvYmFpa2UyNzI,g_7,xp_5,yp_5,P_20/resize,m_lfit,limit_1,h_1080' },
+                    { id: 2, name: '海伦-凯勒', bio: '美国现代女作家', image: 'https://bkimg.cdn.bcebos.com/pic/3812b31bb051f8191e805245d5b44aed2e73e71c?x-bce-process=image/format,f_auto/watermark,image_d2F0ZXIvYmFpa2UyNzI,g_7,xp_5,yp_5,P_20/resize,m_lfit,limit_1,h_1080' },
+                    { id: 3, name: '鲁迅', bio: '近代作家', image: 'https://bkimg.cdn.bcebos.com/pic/a8773912b31bb051f81943021a20cdb44aed2e734adc?x-bce-process=image/format,f_auto/watermark,image_d2F0ZXIvYmFpa2UyNzI,g_7,xp_5,yp_5,P_20/resize,m_lfit,limit_1,h_1080' },
+                    { id: 4, name: '烽火戏诸侯', bio: '网络小说家', image: 'https://bkimg.cdn.bcebos.com/pic/cf1b9d16fdfaaf51f3de31a97e0e83eef01f3a29cc28?x-bce-process=image/format,f_auto/watermark,image_d2F0ZXIvYmFpa2UyNzI,g_7,xp_5,yp_5,P_20/resize,m_lfit,limit_1,h_1080' }
+                ]);
+                
+                // 计算属性
+                const cartTotal = computed(() => {
+                    return cartItems.value.reduce((total, item) => {
+                        return total + (item.price * item.quantity);
+                    }, 0).toFixed(2);
+                });
+                
+                // 方法
+                const changePage = (page) => {
+                    currentPage.value = page;
+                    window.scrollTo(0, 0);
+                };
+                
+                const viewBookDetail = (book) => {
+                    selectedBook.value = book;
+                    changePage('bookDetail');
+                };
+                
+                const viewCategory = (category) => {
+                    alert(`正在加载 ${category.name} 分类的图书...`);
+                    // 在实际应用中，这里会加载该分类的图书
+                };
+                
+                const viewAuthor = (author) => {
+                    alert(`正在加载 ${author.name} 的作品...`);
+                    // 在实际应用中，这里会加载该作者的图书
+                };
+                
+                const changeProfileTab = (tab) => {
+                    profileTab.value = tab;
+                };
+                
+                const performSearch = () => {
+                    if (searchQuery.value.trim() === '') return;
+                    
+                    // 模拟搜索
+                    const allBooks = [...featuredBooks.value, ...newBooks.value];
+                    searchResults.value = allBooks.filter(book => 
+                        book.title.toLowerCase().includes(searchQuery.value.toLowerCase()) ||
+                        book.author.toLowerCase().includes(searchQuery.value.toLowerCase())
+                    );
+                    
+                    changePage('search');
+                };
+                
+                const addToCart = (book) => {
+                    const existingItem = cartItems.value.find(item => item.id === book.id);
+                    
+                    if (existingItem) {
+                        existingItem.quantity++;
+                    } else {
+                        cartItems.value.push({
+                            ...book,
+                            quantity: 1
+                        });
+                    }
+                    
+                    // 显示添加成功提示
+                    alert(`《${book.title}》已添加到购物车`);
+                };
+                
+                const removeFromCart = (item) => {
+                    cartItems.value = cartItems.value.filter(cartItem => cartItem.id !== item.id);
+                };
+                
+                const increaseQuantity = (item) => {
+                    item.quantity++;
+                };
+                
+                const decreaseQuantity = (item) => {
+                    if (item.quantity > 1) {
+                        item.quantity--;
+                    } else {
+                        removeFromCart(item);
+                    }
+                };
+                
+                const addToWishlist = (book) => {
+                    const existingItem = wishlist.value.find(item => item.id === book.id);
+                    
+                    if (!existingItem) {
+                        wishlist.value.push(book);
+                        alert(`《${book.title}》已添加到收藏`);
+                    } else {
+                        alert(`《${book.title}》已经在您的收藏中了`);
+                    }
+                };
+                
+                const removeFromWishlist = (book) => {
+                    wishlist.value = wishlist.value.filter(item => item.id !== book.id);
+                    alert(`《${book.title}》已从收藏中移除`);
+                };
+                
+                return {
+                    currentPage,
+                    searchQuery,
+                    selectedBook,
+                    profileTab,
+                    cartItems,
+                    wishlist,
+                    searchResults,
+                    featuredBooks,
+                    newBooks,
+                    bestsellers,
+                    categories,
+                    authors,
+                    cartTotal,
+                    changePage,
+                    viewBookDetail,
+                    viewCategory,
+                    viewAuthor,
+                    changeProfileTab,
+                    performSearch,
+                    addToCart,
+                    removeFromCart,
+                    increaseQuantity,
+                    decreaseQuantity,
+                    addToWishlist,
+                    removeFromWishlist
+                };
+            }
+        }).mount('#app');
+    </script>
+</body>
+</html>
